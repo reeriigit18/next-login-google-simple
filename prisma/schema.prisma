@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String  @id @default(auto()) @map("_id") @db.ObjectId
+  googleId String? @unique
+  email    String  @unique
+  name     String
+  avatar   String?
+  roleId   String  @db.ObjectId // เปลี่ยนจาก `role` เป็น `roleId`
+  role     Role    @relation(fields: [roleId], references: [id]) // เพิ่มความสัมพันธ์
+
+  referralCode String  @unique @default(uuid())
+  referredBy   String?
+
+  address     String?
+  phoneNumber String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  stores    Store[]
+}
+
+model Role {
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  roleName  String  @unique @default("default_role_name")  // เพิ่มค่า default
+  users     User[]
+}
+
+model Store {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String     @db.ObjectId // เปลี่ยนจาก `user` เป็น `userId`
+  users        User       @relation(fields: [userId], references: [id]) // เพิ่มความสัมพันธ์
+  logo         String?
+  storeName    String
+  storeTypeId  String     @db.ObjectId
+  storetype    StoreType  @relation(fields: [storeTypeId], references: [id]) // เพิ่มความสัมพันธ์
+  storeDes     String?
+  storeStyleId String     @db.ObjectId
+  storestyle   StoreStyle @relation(fields: [storeStyleId], references: [id]) // เพิ่มความสัมพันธ์
+  province     String?
+  phone        String?
+  address      String?
+  ststtbyadId  String     @db.ObjectId
+  ststtbyad    StSttByAd  @relation(fields: [ststtbyadId], references: [id]) // เพิ่มความสัมพันธ์
+}
+
+model StoreType {
+  id            String  @id @default(auto()) @map("_id") @db.ObjectId
+  logo          String
+  storeTypeName String
+  stores        Store[]
+}
+
+model StoreStyle {
+  id             String  @id @default(auto()) @map("_id") @db.ObjectId
+  logo           String
+  storeStyleName String
+  stores         Store[]
+}
+
+model StSttByAd {
+  id         String  @id @default(auto()) @map("_id") @db.ObjectId
+  statusName String
+  stores     Store[]
+}
